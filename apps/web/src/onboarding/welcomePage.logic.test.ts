@@ -1,7 +1,7 @@
 import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { groupWelcomeAgents } from "./welcomePage.logic";
+import { groupWelcomeAgents, welcomeTelemetryNotice } from "./welcomePage.logic";
 
 function provider(name: string, overrides: Partial<ServerProvider> = {}): ServerProvider {
   return {
@@ -75,5 +75,26 @@ describe("groupWelcomeAgents", () => {
     expect(names(groups.firstClass)).toEqual(["Claude", "Codex", "Antigravity"]);
     expect(names(groups.found)).toEqual(["Codex_Work", "Pi"]);
     expect(groups.readyCount).toBe(3);
+  });
+});
+
+describe("welcomeTelemetryNotice", () => {
+  it("does not promise collection on a Roles Preview build, and still names the policy", () => {
+    const notice = (input: Parameters<typeof welcomeTelemetryNotice>[0]) =>
+      welcomeTelemetryNotice(input);
+
+    // A managed policy still speaks for the organization.
+    expect(notice({ stageLabel: "Roles Preview", policyMessage: "Acme turned it off." })).toEqual({
+      text: "Acme turned it off.",
+      privacyLead: "See the",
+    });
+    expect(notice({ stageLabel: "Roles Preview", policyMessage: undefined })).toEqual({
+      text: "This preview build does not send usage data.",
+      privacyLead: "See the",
+    });
+    expect(notice({ stageLabel: "Beta", policyMessage: undefined })).toEqual({
+      text: "T3 Code collects anonymous usage data to improve the app.",
+      privacyLead: "To opt out, see the",
+    });
   });
 });
