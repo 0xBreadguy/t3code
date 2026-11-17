@@ -184,4 +184,18 @@ describe("DesktopAppIdentity", () => {
       );
     },
   );
+
+  it.effect("keeps a roles-preview profile apart from the normal install", () =>
+    withIdentity(
+      Effect.gen(function* () {
+        const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
+        assert.equal(
+          yield* identity.resolveUserDataPath,
+          "/Users/alice/Library/Application Support/t3code-roles-preview",
+        );
+      }),
+      { legacyPathExists: true, environment: { distribution: "roles-preview" } },
+    ),
+  );
+
 });
