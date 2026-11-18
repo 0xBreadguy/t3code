@@ -1,3 +1,4 @@
+import { m, type MessageResolver } from "../../i18n/messages";
 import { SettingsGroup } from "./SettingsGroup";
 import { AuthSettingsWriteScope } from "@t3tools/contracts";
 import { usePrimaryEnvironmentId, usePrimaryEnvironment } from "../../state/environments";
@@ -5,7 +6,7 @@ import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/sessi
 import { useServerConfigs } from "../../state/entities";
 import { InfoIcon, Undo2Icon } from "lucide-react";
 import { isManagedSettingPath, type ServerSettings } from "@t3tools/contracts";
-import { useGT } from "gt-react";
+import { msg, useGT } from "gt-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { createContext, type ComponentPropsWithoutRef, type ReactNode, useContext } from "react";
 
@@ -632,9 +633,12 @@ export function SettingResetButton({
 }
 
 /** A reset's name says what it resets, built from its tooltip so the two cannot drift. */
-export function settingResetAriaLabel(subject: string, tooltip: string): string {
-  const fallbackTarget = tooltip.startsWith("Reset to ") ? tooltip.slice("Reset to ".length) : null;
-  return fallbackTarget === null ? `Reset ${subject}` : `Reset ${subject} to ${fallbackTarget}`;
+export function settingResetAriaLabel(
+  subject: string,
+  tooltip: string,
+  resolve: MessageResolver = m,
+): string {
+  return resolve(msg("{subject}: {action}", { subject, action: tooltip }));
 }
 
 export function SettingsPageContainer({
