@@ -3239,18 +3239,18 @@ const make = Effect.gen(function* () {
               parentRunId: parentRun.id,
               parentNodeId,
               task: taskPrompt(
-            input,
-            roleSettings === undefined || input.role === undefined
-              ? undefined
-              : formatAgentRoleInstruction(
-                  input.role,
-                  resolveAgentRoleInstruction({
-                    settings: roleSettings,
-                    projectId: parent.thread.projectId,
-                    role: input.role,
-                  }).text,
-                ),
-          ),
+                input,
+                roleSettings === undefined || input.role === undefined
+                  ? undefined
+                  : formatAgentRoleInstruction(
+                      input.role,
+                      resolveAgentRoleInstruction({
+                        settings: roleSettings,
+                        projectId: parent.thread.projectId,
+                        role: input.role,
+                      }).text,
+                    ),
+              ),
               ...(title === undefined ? {} : { title }),
               modelSelection: target.modelSelection,
               runtimeMode,
