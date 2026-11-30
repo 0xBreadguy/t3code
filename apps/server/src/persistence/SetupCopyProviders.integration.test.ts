@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import {
   EventId,
   ProjectId,
@@ -119,85 +120,88 @@ const sourceFixture = Effect.fn("SetupCopyProvidersTest.sourceFixture")(function
   return { sourceHome, targetHome, dbPath, settingsPath, settingsJson, databaseBefore };
 });
 
-it.layer(NodeServices.layer)("trial provider resolution", (it) => {
-  it.effect(
-    "refuses unresolved provider references without publishing or changing the source",
-    () =>
-      Effect.gen(function* () {
-        const fs = yield* FileSystem.FileSystem;
-        const path = yield* Path.Path;
-        const fixture = yield* sourceFixture();
-        const result = yield* Effect.result(copySetup(fixture));
-        assert.equal(result._tag, "Failure");
-        assert.isFalse(yield* fs.exists(path.join(fixture.targetHome, "userdata")));
-        assert.equal(yield* fs.readFileString(fixture.settingsPath), fixture.settingsJson);
-        assert.deepEqual(yield* fs.readFile(fixture.dbPath), fixture.databaseBefore);
-      }),
-  );
+it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
+  "trial provider resolution",
+  (it) => {
+    it.effect(
+      "refuses unresolved provider references without publishing or changing the source",
+      () =>
+        Effect.gen(function* () {
+          const fs = yield* FileSystem.FileSystem;
+          const path = yield* Path.Path;
+          const fixture = yield* sourceFixture();
+          const result = yield* Effect.result(copySetup(fixture));
+          assert.equal(result._tag, "Failure");
+          assert.isFalse(yield* fs.exists(path.join(fixture.targetHome, "userdata")));
+          assert.equal(yield* fs.readFileString(fixture.settingsPath), fixture.settingsJson);
+          assert.deepEqual(yield* fs.readFile(fixture.dbPath), fixture.databaseBefore);
+        }),
+    );
 
-  it.effect(
-    "resolves retained provider references together while excluding source credentials",
-    () =>
-      Effect.gen(function* () {
-        const fs = yield* FileSystem.FileSystem;
-        const path = yield* Path.Path;
-        const fixture = yield* sourceFixture();
-        const result = yield* copySetup({
-          ...fixture,
-          providerMappings: {
-            [threadProvider]: ProviderInstanceId.make("codex"),
-            [projectProvider]: ProviderInstanceId.make("claudeAgent"),
-            [favoriteProvider]: ProviderInstanceId.make("pi"),
-          },
-        });
-        assert.deepEqual(result, { projects: 1, threads: 1 });
-        const targetState = path.join(fixture.targetHome, "userdata");
-        const settingsJson = yield* fs.readFileString(path.join(targetState, "settings.json"));
-        const settings = yield* decodeSettings(settingsJson);
-        assert.deepEqual(settings.favorites, [
-          { provider: ProviderInstanceId.make("pi"), model: "favorite-model" },
-        ]);
-        assert.deepEqual(settings.providerModelPreferences, {
-          [ProviderInstanceId.make("codex")]: {
-            hiddenModels: ["hidden-model"],
-            modelOrder: ["gpt-5.4"],
-          },
-        });
-        const pi = ProviderInstanceId.make("pi");
-        assert.deepEqual(settings.providerInstances, {
-          [pi]: { driver: ProviderDriverKind.make("pi"), enabled: true },
-        });
-        assert.isTrue(
-          resolveProviderInstanceEnabled(
-            settings.providerInstances[pi] ?? { driver: ProviderDriverKind.make("pi") },
-          ),
-        );
-        assert.notInclude(settingsJson, "source-secret");
-        assert.notInclude(settingsJson, "/source/account");
-        yield* Effect.gen(function* () {
-          const projects = yield* ProjectStore.ProjectStoreV2;
-          const projection = yield* ProjectionStore.ProjectionStoreV2;
-          assert.equal(
-            (yield* projects.list())[0]?.defaultModelSelection?.instanceId,
-            "claudeAgent",
+    it.effect(
+      "resolves retained provider references together while excluding source credentials",
+      () =>
+        Effect.gen(function* () {
+          const fs = yield* FileSystem.FileSystem;
+          const path = yield* Path.Path;
+          const fixture = yield* sourceFixture();
+          const result = yield* copySetup({
+            ...fixture,
+            providerMappings: {
+              [threadProvider]: ProviderInstanceId.make("codex"),
+              [projectProvider]: ProviderInstanceId.make("claudeAgent"),
+              [favoriteProvider]: ProviderInstanceId.make("pi"),
+            },
+          });
+          assert.deepEqual(result, { projects: 1, threads: 1 });
+          const targetState = path.join(fixture.targetHome, "userdata");
+          const settingsJson = yield* fs.readFileString(path.join(targetState, "settings.json"));
+          const settings = yield* decodeSettings(settingsJson);
+          assert.deepEqual(settings.favorites, [
+            { provider: ProviderInstanceId.make("pi"), model: "favorite-model" },
+          ]);
+          assert.deepEqual(settings.providerModelPreferences, {
+            [ProviderInstanceId.make("codex")]: {
+              hiddenModels: ["hidden-model"],
+              modelOrder: ["gpt-5.4"],
+            },
+          });
+          const pi = ProviderInstanceId.make("pi");
+          assert.deepEqual(settings.providerInstances, {
+            [pi]: { driver: ProviderDriverKind.make("pi"), enabled: true },
+          });
+          assert.isTrue(
+            resolveProviderInstanceEnabled(
+              settings.providerInstances[pi] ?? { driver: ProviderDriverKind.make("pi") },
+            ),
           );
-          const copied = yield* projection.getThreadRecords(
-            ThreadId.make("setup-copy-provider-thread"),
-            [],
-          );
-          assert.equal(copied.thread.providerInstanceId, "codex");
-          assert.equal(copied.thread.modelSelection.instanceId, "codex");
-        }).pipe(
-          Effect.provide(
-            Layer.mergeAll(ProjectStore.layer, ProjectionStore.layer).pipe(
-              Layer.provide(
-                SqlitePersistence.layerFromPath(path.join(targetState, "statev2.sqlite")),
+          assert.notInclude(settingsJson, "source-secret");
+          assert.notInclude(settingsJson, "/source/account");
+          yield* Effect.gen(function* () {
+            const projects = yield* ProjectStore.ProjectStoreV2;
+            const projection = yield* ProjectionStore.ProjectionStoreV2;
+            assert.equal(
+              (yield* projects.list())[0]?.defaultModelSelection?.instanceId,
+              "claudeAgent",
+            );
+            const copied = yield* projection.getThreadRecords(
+              ThreadId.make("setup-copy-provider-thread"),
+              [],
+            );
+            assert.equal(copied.thread.providerInstanceId, "codex");
+            assert.equal(copied.thread.modelSelection.instanceId, "codex");
+          }).pipe(
+            Effect.provide(
+              Layer.mergeAll(ProjectStore.layer, ProjectionStore.layer).pipe(
+                Layer.provide(
+                  SqlitePersistence.layerFromPath(path.join(targetState, "statev2.sqlite")),
+                ),
               ),
             ),
-          ),
-        );
-        assert.equal(yield* fs.readFileString(fixture.settingsPath), fixture.settingsJson);
-        assert.deepEqual(yield* fs.readFile(fixture.dbPath), fixture.databaseBefore);
-      }),
-  );
-});
+          );
+          assert.equal(yield* fs.readFileString(fixture.settingsPath), fixture.settingsJson);
+          assert.deepEqual(yield* fs.readFile(fixture.dbPath), fixture.databaseBefore);
+        }),
+    );
+  },
+);
