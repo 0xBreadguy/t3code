@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import {
   EventId,
   MessageId,
@@ -17,7 +18,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as EventStore from "../orchestration-v2/EventStore.ts";
 import * as LegacyV1ThreadImporter from "../orchestration-v2/legacy/LegacyV1ThreadImporter.ts";
-import { importedMessageEvents } from "../orchestration-v2/importedMessageEvents.ts";
+import { importedMessageEvents } from "../orchestration-v2/importedHistory.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import { copySetup } from "./SetupCopy.ts";
@@ -25,7 +26,7 @@ import * as SqlitePersistence from "./Sqlite.ts";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-it.layer(NodeServices.layer)("trial setup copy", (it) => {
+it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("trial setup copy", (it) => {
   it.effect(
     "copies reference history while leaving source workspaces and runtime state behind",
     () =>
@@ -140,7 +141,7 @@ it.layer(NodeServices.layer)("trial setup copy", (it) => {
           ];
           for (const [index, message] of messages.entries()) {
             for (const event of importedMessageEvents({
-              eventPrefix: "source",
+              prefix: "source",
               threadId,
               index,
               message: { ...message, createdAt: at },

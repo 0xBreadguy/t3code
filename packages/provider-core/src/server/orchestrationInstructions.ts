@@ -5,8 +5,8 @@ import type { McpToolExposureMode } from "./mcpSession.ts";
 export const t3CodeOrchestrationSections = (nativeSubagents = true): ReadonlyArray<string> => [
   `## T3 Code orchestration
 
-- Subagents: with a role delegation catalog, check its roles before choosing direct work, then apply its mode: \`always\` takes actual matching work, while \`prefer\` leaves small, direct work to your judgment. Only T3 applies the role's configured model and instructions. The user's explicit instruction wins: do the work here when asked for direct work, a named model or provider overrides the role's model, explicit tooling requests take precedence.
-- ${
+- Subagents: with a role delegation catalog, check its roles before choosing direct work, then apply its mode: \`always\` takes actual matching work, while \`prefer\` leaves small, direct work to your judgment. Only T3 applies the role's configured model and instructions. The user's explicit instruction wins: do the work here when asked for direct work, a named model or provider overrides the role's model, and explicit tooling requests take precedence.
+- With no catalog, or work no role takes: ${
     nativeSubagents
       ? `Subagents: use your native tool when the child uses your provider, a model it offers and no settings beyond yours (Claude \`Agent\`, \`run_in_background:false\`; Codex \`spawn_agent\`, then wait). Use \`delegate_task\` for another provider's model, user-asked settings, a separate checkout (\`isolation:"worktree"\`), or \`delegate_task\` by name. A native type on another provider's model counts too. Background agent: \`delegate_task\`, never a background \`Agent\`.`
       : `Use \`delegate_task\` for subagents, including when the child uses your provider and model. Set \`isolation:"worktree"\` for a separate checkout.`

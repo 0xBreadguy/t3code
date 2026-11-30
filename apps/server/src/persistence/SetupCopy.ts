@@ -19,7 +19,7 @@ import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as EventStore from "../orchestration-v2/EventStore.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
-import { importedMessageEvents } from "../orchestration-v2/importedMessageEvents.ts";
+import { importedMessageEvents } from "../orchestration-v2/importedHistory.ts";
 import {
   SETUP_COPY_PROJECT_PREFIX,
   SETUP_COPY_THREAD_PREFIX,
@@ -228,7 +228,7 @@ const writeCopy = Effect.fn("SetupCopy.writeCopy")(function* (
         ...messages.flatMap((message, index) =>
           (message.role === "user" || message.role === "assistant") && message.text.trim() !== ""
             ? importedMessageEvents({
-                eventPrefix: "setup-copy",
+                prefix: "setup-copy",
                 threadId: id,
                 index,
                 message: {
