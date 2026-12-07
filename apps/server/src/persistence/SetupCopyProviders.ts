@@ -15,7 +15,6 @@ export const SETUP_COPY_DEFAULT_PROVIDER_IDS = [
   "codex",
   "claudeAgent",
   "cursor",
-  "grok",
   "fx",
   "opencode",
   "antigravity",

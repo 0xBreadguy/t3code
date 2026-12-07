@@ -7,7 +7,12 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { FetchHttpClient } from "effect/http";
 import { assert, expect, it } from "@effect/vitest";
-import { DEFAULT_SERVER_SETTINGS, ProviderInstanceId, ProjectId, type ServerSettings } from "@t3tools/contracts";
+import {
+  DEFAULT_SERVER_SETTINGS,
+  ProviderInstanceId,
+  ProjectId,
+  type ServerSettings,
+} from "@t3tools/contracts";
 import { formatAgentRoleCatalog } from "@t3tools/shared/agentRoleInstructions";
 
 import {

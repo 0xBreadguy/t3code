@@ -78,9 +78,7 @@ export function roleDelegationModeState(
     inheritedModes.length > 1 && inheritedModes.some((mode) => !Equal.equals(mode, inheritedMode))
       ? resolve(msg("Reset to inherited value"))
       : resolve(
-          msg("Reset to inherited value ({value})", {
-            value: resolve(ROLE_DELEGATION_MODE_LABELS[inheritedMode]),
-          }),
+          msg`Reset to inherited value (${{ value: resolve(ROLE_DELEGATION_MODE_LABELS[inheritedMode]) }})`,
         );
   const showReset = projectScope && targets.some((target) => target.projectMode !== undefined);
   const disabledReason = !input.modesSupported

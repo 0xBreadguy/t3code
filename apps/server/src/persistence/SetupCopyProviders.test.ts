@@ -153,6 +153,7 @@ it.effect("allows metadata-only default instances and explicit same-id default r
 it.effect.each([
   { values: ["work-codex"], reason: "invalid-mapping" },
   { values: ["work-codex=codex=cursor"], reason: "invalid-mapping" },
+  { values: ["grok=grok"], reason: "invalid-target" },
   { values: ["work-codex=unknown"], reason: "invalid-target" },
   { values: ["work-codex=acpRegistry"], reason: "invalid-target" },
   { values: ["work-codex=codex", "work-codex=cursor"], reason: "invalid-mapping" },
@@ -245,14 +246,14 @@ it.effect(
 
 it.effect.each([
   {
-    selections: [{ instanceId: instanceId("grok"), model: "grok-build" }],
-    settings: { providerInstances: { grok: { driver: "grok", enabled: true } } },
+    selections: [{ instanceId: instanceId("pi"), model: "pi-model" }],
+    settings: { providerInstances: { pi: { driver: "pi", enabled: true } } },
   },
-  { selections: [], settings: { favorites: [{ provider: "grok", model: "grok-build" }] } },
+  { selections: [], settings: { favorites: [{ provider: "pi", model: "pi-model" }] } },
   {
-    selections: [{ instanceId: instanceId("grok"), model: "grok-build" }],
+    selections: [{ instanceId: instanceId("pi"), model: "pi-model" }],
     settings: {
-      projectSettingsOverrides: { project: { providerInstances: { grok: { enabled: true } } } },
+      projectSettingsOverrides: { project: { providerInstances: { pi: { enabled: true } } } },
     },
   },
 ])(
@@ -266,25 +267,25 @@ it.effect.each([
         }),
       );
       assert.equal(error.reason, "mapping-required");
-      assert.deepEqual(error.instanceIds, [instanceId("grok")]);
+      assert.deepEqual(error.instanceIds, [instanceId("pi")]);
     }),
 );
 
-it.effect.each(["grok", "work-grok"])(
+it.effect.each(["pi", "work-pi"])(
   "enables an explicitly chosen trial provider without copying source config (%s)",
   (source) =>
     Effect.gen(function* () {
       const resolved = yield* resolveSetupCopyProviders({
         settingsJson: JSON.stringify({
-          providerInstances: { [source]: { driver: "grok", enabled: true } },
+          providerInstances: { [source]: { driver: "pi", enabled: true } },
         }),
-        modelSelections: [{ instanceId: instanceId(source), model: "grok-build" }],
-        mappings: { [source]: instanceId("grok") },
+        modelSelections: [{ instanceId: instanceId(source), model: "pi-model" }],
+        mappings: { [source]: instanceId("pi") },
       });
       const copied = decodeServerSettings(resolved.preferences);
-      const instance = copied.providerInstances[instanceId("grok")];
+      const instance = copied.providerInstances[instanceId("pi")];
       assert.isDefined(instance);
       assert.isTrue(resolveProviderInstanceEnabled(instance!));
-      assert.deepEqual(instance, { driver: ProviderDriverKind.make("grok"), enabled: true });
+      assert.deepEqual(instance, { driver: ProviderDriverKind.make("pi"), enabled: true });
     }),
 );

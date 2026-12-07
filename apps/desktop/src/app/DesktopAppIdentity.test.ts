@@ -197,5 +197,4 @@ describe("DesktopAppIdentity", () => {
       { legacyPathExists: true, environment: { distribution: "roles-preview" } },
     ),
   );
-
 });

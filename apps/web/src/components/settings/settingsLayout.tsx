@@ -638,7 +638,7 @@ export function settingResetAriaLabel(
   tooltip: string,
   resolve: MessageResolver = m,
 ): string {
-  return resolve(msg("{subject}: {action}", { subject, action: tooltip }));
+  return resolve(msg`${{ subject: subject }}: ${{ action: tooltip }}`);
 }
 
 export function SettingsPageContainer({

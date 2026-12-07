@@ -60,7 +60,7 @@ example `t3 trial --copy-from ~/.t3 --map-provider work-codex=codex`. Repeat
 `--map-provider` for each replacement. A configured standard provider can map
 to itself (`--map-provider codex=codex`) to choose its trial defaults. Explicit
 mappings also enable the selected trial provider; for example,
-`--map-provider grok=grok` enables Grok with its trial defaults. Check
+`--map-provider pi=pi` enables Pi with its trial defaults. Check
 that the trial's provider is signed into the account you intend to use. Mappings
 replace provider identities and preserve saved model choices. If the source
 provider is missing, select a compatible model in the trial before sending.

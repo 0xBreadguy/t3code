@@ -79,7 +79,7 @@ export function RolesDiscussionButton() {
     <Button
       variant="ghost-muted"
       size="sm"
-      title={gt("Should Roles be part of T3 Code? Say why or why not on GitHub.")}
+      title={gt`Should Roles be part of T3 Code? Say why or why not on GitHub.`}
       onClick={() => void ensureLocalApi().shell.openExternal(ROLES_DISCUSSION_URL)}
     >
       <T>Discuss on GitHub</T>

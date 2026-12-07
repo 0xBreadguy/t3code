@@ -100,44 +100,28 @@ function modelAvailability(
   const entry = entries.find((candidate) => candidate.instanceId === selection.instanceId);
   if (entry === undefined) {
     return resolve(
-      msg("{provider} is not configured on {environment}.", {
-        provider: selection.instanceId,
-        environment: environmentLabel,
-      }),
+      msg`${{ provider: selection.instanceId }} is not configured on ${{ environment: environmentLabel }}.`,
     );
   }
   if (!entry.enabled)
     return resolve(
-      msg("{provider} is disabled on {environment}.", {
-        provider: entry.displayName,
-        environment: environmentLabel,
-      }),
+      msg`${{ provider: entry.displayName }} is disabled on ${{ environment: environmentLabel }}.`,
     );
   if (!entry.isAvailable)
     return resolve(
-      msg("{provider} is unavailable on {environment}.", {
-        provider: entry.displayName,
-        environment: environmentLabel,
-      }),
+      msg`${{ provider: entry.displayName }} is unavailable on ${{ environment: environmentLabel }}.`,
     );
   const option = (modelOptions.get(selection.instanceId) ?? []).find(
     (candidate) => candidate.slug === selection.model,
   );
   if (option === undefined) {
     return resolve(
-      msg("{model} is not offered by {provider} on {environment}.", {
-        model: selection.model,
-        provider: entry.displayName,
-        environment: environmentLabel,
-      }),
+      msg`${{ model: selection.model }} is not offered by ${{ provider: entry.displayName }} on ${{ environment: environmentLabel }}.`,
     );
   }
   if (option.isUnavailable) {
     return resolve(
-      msg("{model} is unavailable on {environment}.", {
-        model: selection.model,
-        environment: environmentLabel,
-      }),
+      msg`${{ model: selection.model }} is unavailable on ${{ environment: environmentLabel }}.`,
     );
   }
   return null;
@@ -164,7 +148,7 @@ function RoleDelegationControl({
           <T>Delegation</T>
         </span>
         <ToggleGroup
-          aria-label={gt("{role} delegation mode", { role: title })}
+          aria-label={gt`${{ role: title }} delegation mode`}
           variant="segmented"
           disabled={disabled}
           value={state.value === null ? [] : [state.value]}
@@ -181,7 +165,7 @@ function RoleDelegationControl({
         {state.showReset ? (
           <SettingResetButton
             ariaLabel={settingResetAriaLabel(
-              gt("{role} delegation", { role: title }),
+              gt`${{ role: title }} delegation`,
               state.resetTooltip,
               messages,
             )}
@@ -273,15 +257,13 @@ function RoleRow({
   const status =
     unavailableReason === null
       ? undefined
-      : gt("{reason} Choose another model, or connect the provider.", {
-          reason: unavailableReason,
-        });
+      : gt`${{ reason: unavailableReason }} Choose another model, or connect the provider.`;
   const triggerLabel = mixed
-    ? gt("Mixed")
+    ? gt`Mixed`
     : selection === null
-      ? gt("Not set")
+      ? gt`Not set`
       : unavailableReason !== null
-        ? gt("{model} (Unavailable)", { model: selection.model })
+        ? gt`${{ model: selection.model }} (Unavailable)`
         : null;
   const pickerTriggerClassName = modelInherited
     ? SETTINGS_PICKER_TRIGGER_INHERITED_CLASSNAME
@@ -289,9 +271,9 @@ function RoleRow({
   const inheritedModelName = modelLabel(inheritedModel, modelOptions);
   const resetTooltip = projectScope
     ? inheritedModelName === null
-      ? gt("Reset to inherited value")
-      : gt("Reset to inherited value ({value})", { value: inheritedModelName })
-    : gt("Reset model");
+      ? gt`Reset to inherited value`
+      : gt`Reset to inherited value (${{ value: inheritedModelName }})`
+    : gt`Reset model`;
 
   return (
     <SettingsRow
@@ -306,11 +288,7 @@ function RoleRow({
       resetAction={
         showReset ? (
           <SettingResetButton
-            ariaLabel={settingResetAriaLabel(
-              gt("{role} model", { role: title }),
-              resetTooltip,
-              messages,
-            )}
+            ariaLabel={settingResetAriaLabel(gt`${{ role: title }} model`, resetTooltip, messages)}
             tooltip={resetTooltip}
             onClick={onReset}
           />
@@ -331,7 +309,7 @@ function RoleRow({
               instanceEntries={entries}
               modelOptionsByInstance={modelOptions}
               triggerClassName={pickerTriggerClassName}
-              triggerAriaLabel={gt("{role} model", { role: title })}
+              triggerAriaLabel={gt`${{ role: title }} model`}
               {...(triggerLabel === null ? {} : { triggerLabel })}
               getModelDisabledReason={modelDisabledReason}
               onOpenProviderSetup={(instanceId) => {
@@ -346,7 +324,7 @@ function RoleRow({
                 if (reason !== null) {
                   toastManager.add({
                     type: "error",
-                    title: gt("{role} model not saved", { role: title }),
+                    title: gt`${{ role: title }} model not saved`,
                     description: reason,
                   });
                   return;
@@ -417,7 +395,7 @@ export function RolesSettings() {
         : [],
     ),
   );
-  const environmentLabel = representative?.label ?? gt("this environment");
+  const environmentLabel = representative?.label ?? gt`this environment`;
   // An older server drops the key silently, so guard the whole row's mode control
   // rather than showing a choice that will not be stored.
   const delegationModesSupported =
@@ -443,13 +421,11 @@ export function RolesSettings() {
     return (
       <SettingsSection
         id="roles-models"
-        title={gt("Roles & models")}
+        title={gt`Roles & models`}
         headerAction={<RolesDiscussionButton />}
       >
         <p className="px-4 py-3 text-sm text-muted-foreground">
-          {gt("Update T3 Code on {environments} to set up roles.", {
-            environments: unsupportedRoleLabels.join(", "),
-          })}
+          {gt`Update T3 Code on ${{ environments: unsupportedRoleLabels.join(", ") }} to set up roles.`}
         </p>
       </SettingsSection>
     );
@@ -458,7 +434,7 @@ export function RolesSettings() {
   return (
     <SettingsSection
       id="roles-models"
-      title={gt("Roles & models")}
+      title={gt`Roles & models`}
       headerAction={<RolesDiscussionButton />}
     >
       {AGENT_ROLE_ROWS.filter((row) => roleSupported(row.role)).map((row) => {

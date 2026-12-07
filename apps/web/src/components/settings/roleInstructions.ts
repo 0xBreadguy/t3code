@@ -100,7 +100,7 @@ function resetTooltip(
   const inherited = inheritedSummaryLabel(targets, resolve);
   return inherited === null
     ? resolve(msg("Reset to inherited value"))
-    : resolve(msg("Reset to inherited value ({value})", { value: inherited }));
+    : resolve(msg`Reset to inherited value (${{ value: inherited }})`);
 }
 
 export function roleInstructionState(

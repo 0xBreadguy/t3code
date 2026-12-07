@@ -92,7 +92,7 @@ export function RoleInstructionsEditor({
       {
         onFailed: () => {
           setSaving(false);
-          setSaveError(gt("Could not save. Your text is still here."));
+          setSaveError(gt`Could not save. Your text is still here.`);
         },
       },
     );
@@ -113,7 +113,7 @@ export function RoleInstructionsEditor({
       {
         onFailed: () => {
           setSaving(false);
-          setSaveError(gt("Could not reset these instructions."));
+          setSaveError(gt`Could not reset these instructions.`);
         },
         onSaved: () => {
           setSaving(false);
@@ -121,15 +121,15 @@ export function RoleInstructionsEditor({
           undoAvailable.current = previous !== undefined;
           toastManager.add({
             type: "success",
-            title: gt("{role} instructions reset", { role: title }),
+            title: gt`${{ role: title }} instructions reset`,
             description: projectScope
-              ? gt("This project now inherits its instructions again.")
-              : gt("T3's built-in instructions now apply."),
+              ? gt`This project now inherits its instructions again.`
+              : gt`T3's built-in instructions now apply.`,
             ...(previous === undefined
               ? {}
               : {
                   actionProps: {
-                    children: gt("Undo"),
+                    children: gt`Undo`,
                     onClick: () => {
                       if (!undoAvailable.current) return;
                       undoAvailable.current = false;
@@ -140,7 +140,7 @@ export function RoleInstructionsEditor({
                         {
                           onFailed: () => {
                             setSaving(false);
-                            setSaveError(gt("Could not restore these instructions."));
+                            setSaveError(gt`Could not restore these instructions.`);
                           },
                           onSaved: () => setSaving(false),
                         },
@@ -163,7 +163,7 @@ export function RoleInstructionsEditor({
             aria-hidden
             className="size-3.5 shrink-0 transition-transform duration-150 group-data-panel-open:rotate-90 motion-reduce:transition-none"
           />
-          <span className="sr-only">{gt("{role} instructions", { role: title })}, </span>
+          <span className="sr-only">{gt`${{ role: title }} instructions`}, </span>
           <span aria-hidden>
             <T>Instructions</T>
           </span>
@@ -172,7 +172,7 @@ export function RoleInstructionsEditor({
         {state.showReset ? (
           <SettingResetButton
             ariaLabel={settingResetAriaLabel(
-              gt("{role} instructions", { role: title }),
+              gt`${{ role: title }} instructions`,
               state.resetTooltip,
               messages,
             )}
@@ -186,15 +186,15 @@ export function RoleInstructionsEditor({
         <div className="pb-3">
           <Textarea
             ref={textareaRef}
-            aria-label={gt("{role} instructions", { role: title })}
+            aria-label={gt`${{ role: title }} instructions`}
             aria-describedby={statusId}
             aria-invalid={tooLong}
             inherited={state.inherited}
             value={value}
             placeholder={
               state.mixed
-                ? gt("Mixed. Type instructions to save to every selected environment.")
-                : gt("No extra instructions. T3's role framing still applies.")
+                ? gt`Mixed. Type instructions to save to every selected environment.`
+                : gt`No extra instructions. T3's role framing still applies.`
             }
             onChange={(event) => change(event.target.value)}
             onKeyDown={(event) => {
@@ -213,20 +213,15 @@ export function RoleInstructionsEditor({
           <div className="flex flex-col gap-2 pt-2.5 @min-[32rem]/settings-row:flex-row @min-[32rem]/settings-row:items-center">
             <div className="min-w-0 flex-1 space-y-1">
               <p id={statusId} role="status" className="text-xs text-muted-foreground">
-                {saveError ?? (dirty ? gt("Unsaved changes") : state.statusLine)}
+                {saveError ?? (dirty ? gt`Unsaved changes` : state.statusLine)}
               </p>
               {tooLong ? (
                 <p className="text-xs text-destructive">
-                  {gt("Instructions must be {limit} characters or fewer.", {
-                    limit: AGENT_ROLE_INSTRUCTION_MAX_LENGTH.toLocaleString(),
-                  })}
+                  {gt`Instructions must be ${{ limit: AGENT_ROLE_INSTRUCTION_MAX_LENGTH.toLocaleString() }} characters or fewer.`}
                 </p>
               ) : showCounter ? (
                 <p className="text-xs text-muted-foreground">
-                  {gt("{count} / {limit} characters", {
-                    count: value.length.toLocaleString(),
-                    limit: AGENT_ROLE_INSTRUCTION_MAX_LENGTH.toLocaleString(),
-                  })}
+                  {gt`${{ count: value.length.toLocaleString() }} / ${{ limit: AGENT_ROLE_INSTRUCTION_MAX_LENGTH.toLocaleString() }} characters`}
                 </p>
               ) : null}
             </div>
@@ -235,7 +230,7 @@ export function RoleInstructionsEditor({
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label={gt("Start {role} instructions from built-in text", { role: title })}
+                  aria-label={gt`Start ${{ role: title }} instructions from built-in text`}
                   onClick={() => {
                     change(state.builtInText ?? "");
                     focusTextarea();
@@ -248,7 +243,7 @@ export function RoleInstructionsEditor({
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label={gt("Cancel {role} instruction changes", { role: title })}
+                  aria-label={gt`Cancel ${{ role: title }} instruction changes`}
                   disabled={!dirty}
                   onClick={cancel}
                 >
@@ -256,7 +251,7 @@ export function RoleInstructionsEditor({
                 </Button>
                 <Button
                   size="sm"
-                  aria-label={gt("Save {role} instructions", { role: title })}
+                  aria-label={gt`Save ${{ role: title }} instructions`}
                   disabled={!dirty || tooLong || saving}
                   onClick={() => {
                     save();

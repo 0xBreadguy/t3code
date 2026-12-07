@@ -430,19 +430,18 @@ export function planScopedSettingsPatch(
                 const effective = resolveProjectSettings(settings, projectId).settings;
                 const next: Record<string, unknown> = { ...current };
                 for (const [key, value] of Object.entries<unknown>(destinationPatch)) {
-                if (key === "worktreeCleanup" && destinationPatch.worktreeCleanup != null) {
-                  next[key] =
-                    destinationPatch.worktreeCleanup.mode === "custom"
-                      ? {
-                          mode: "custom",
-                          rules: {
-                            ...resolveWorktreeCleanup(settings, projectId),
-                            ...destinationPatch.worktreeCleanup.rules,
-                          },
-                        }
-                      : { mode: "off" };
-                  continue;
-
+                  if (key === "worktreeCleanup" && destinationPatch.worktreeCleanup != null) {
+                    next[key] =
+                      destinationPatch.worktreeCleanup.mode === "custom"
+                        ? {
+                            mode: "custom",
+                            rules: {
+                              ...resolveWorktreeCleanup(settings, projectId),
+                              ...destinationPatch.worktreeCleanup.rules,
+                            },
+                          }
+                        : { mode: "off" };
+                    continue;
                   }
                   // Roles are sparse: a project override holds only roles set for
                   // this project, so untouched roles keep inheriting the environment.
@@ -578,16 +577,16 @@ export function planScopedSettingsPatch(
           : delegationModesUnavailable
             ? m(AGENT_ROLE_DELEGATION_MODES_UNSUPPORTED_MESSAGE)
             : unscopableKeys.length > 0
-          ? m(msg("This setting is environment-wide and cannot be overridden by a project."))
-          : isProjectScope
-            ? m(
-                msg(
-                  "Connect the selected checkouts, or update their environments, to save a project override.",
-                ),
-              )
-            : scope.kind === "environment"
-              ? m(msg`Connect ${{ environment: scope.label }} to save this setting.`)
-              : m(msg("Connect an environment to save this setting."));
+              ? m(msg("This setting is environment-wide and cannot be overridden by a project."))
+              : isProjectScope
+                ? m(
+                    msg(
+                      "Connect the selected checkouts, or update their environments, to save a project override.",
+                    ),
+                  )
+                : scope.kind === "environment"
+                  ? m(msg`Connect ${{ environment: scope.label }} to save this setting.`)
+                  : m(msg("Connect an environment to save this setting."));
   return { clientPatch, hasClientWrite, serverWrites, unavailableReason };
 }
 
